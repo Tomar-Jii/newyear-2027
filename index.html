@@ -4,207 +4,39 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Happy New Year 2027</title>
-  <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    body {
-      background: radial-gradient(circle at bottom, #0b1026 0%, #03040a 100%);
-      color: #fff;
-      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-      min-height: 100vh;
-      overflow: hidden;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      user-select: none;
-      -webkit-tap-highlight-color: transparent;
-    }
-    canvas {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      z-index: 1;
-    }
-    .card {
-      position: relative;
-      z-index: 2;
-      width: min(90%, 420px);
-      padding: 2.2rem 1.8rem;
-      text-align: center;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 24px;
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
-      animation: fadeUp 0.9s ease-out;
-    }
-    .tag {
-      display: inline-block;
-      font-size: 0.75rem;
-      letter-spacing: 3px;
-      text-transform: uppercase;
-      color: #ffd166;
-      margin-bottom: 0.7rem;
-      opacity: 0.9;
-    }
-    .year {
-      font-size: clamp(3.6rem, 14vw, 5rem);
-      font-weight: 800;
-      line-height: 1;
-      background: linear-gradient(135deg, #fff5c0 0%, #ffd166 45%, #ff6b6b 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      filter: drop-shadow(0 0 20px rgba(255, 209, 102, 0.35));
-      margin-bottom: 0.6rem;
-    }
-    h1 {
-      font-size: 1.5rem;
-      font-weight: 600;
-      margin-bottom: 0.8rem;
-      color: #f8f9fa;
-    }
-    p {
-      font-size: 0.95rem;
-      line-height: 1.6;
-      color: rgba(255, 255, 255, 0.78);
-      margin-bottom: 1.5rem;
-    }
-    .btn {
-      background: linear-gradient(135deg, #ffd166, #ff8c42);
-      color: #111;
-      border: none;
-      padding: 0.75rem 1.6rem;
-      border-radius: 999px;
-      font-size: 0.95rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: transform 0.15s ease, box-shadow 0.2s ease;
-      box-shadow: 0 8px 24px rgba(255, 140, 66, 0.35);
-    }
-    .btn:active { transform: scale(0.95); }
-    .from {
-      margin-top: 1.2rem;
-      font-size: 0.85rem;
-      color: rgba(255, 255, 255, 0.55);
-    }
-    .hint {
-      position: fixed;
-      bottom: 18px;
-      width: 100%;
-      text-align: center;
-      font-size: 0.78rem;
-      color: rgba(255, 255, 255, 0.4);
-      z-index: 2;
-      pointer-events: none;
-    }
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(20px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-  </style>
+  <meta property="og:title" content="Happy New Year 2027 ✨" />
+  <meta property="og:description" content="Kisi ne aapke liye ek special New Year surprise bheja hai!" />
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <canvas id="fw"></canvas>
+  <div id="topControls" class="top-controls"></div>
 
   <div class="card">
     <div class="tag">Welcome To</div>
     <div class="year">2027</div>
     <h1 id="greeting">Happy New Year!</h1>
-    <p>Naya saal, nayi energy aur naye goals. May 2027 bring you peace, big wins, and memories worth keeping.</p>
+    <p id="wishText">Naya saal, nayi energy aur naye goals. May 2027 bring you peace, big wins, and memories worth keeping.</p>
+    <div id="shayariControls"></div>
+
     <button class="btn" id="burstBtn">Celebrate ✨</button>
+
+    <div class="share-box">
+      <input type="text" id="nameInput" placeholder="Apna naam likho..." maxlength="30" />
+      <div class="share-actions">
+        <button class="share-btn wa" id="waShareBtn">WhatsApp Share</button>
+        <button class="share-btn copy" id="copyLinkBtn">Copy Link</button>
+      </div>
+    </div>
+
     <div class="from" id="sender"></div>
   </div>
 
   <div class="hint">Tap anywhere for fireworks</div>
 
-  <script>
-    const params = new URLSearchParams(window.location.search);
-    const to = params.get('to');
-    const from = params.get('from');
-    if (to) document.getElementById('greeting').textContent = `Happy New Year, ${to}!`;
-    if (from) document.getElementById('sender').textContent = `— From ${from}`;
-
-    const canvas = document.getElementById('fw');
-    const ctx = canvas.getContext('2d');
-    let w, h;
-    const resize = () => {
-      w = canvas.width = window.innerWidth;
-      h = canvas.height = window.innerHeight;
-    };
-    window.addEventListener('resize', resize);
-    resize();
-
-    const particles = [];
-    const colors = ['#ffd166', '#ff6b6b', '#4ecdc4', '#a78bfa', '#38bdf8', '#f472b6'];
-
-    function burst(x, y, count = 48) {
-      const color = colors[Math.floor(Math.random() * colors.length)];
-      for (let i = 0; i < count; i++) {
-        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.2;
-        const speed = Math.random() * 5 + 2;
-        particles.push({
-          x, y,
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed,
-          alpha: 1,
-          decay: Math.random() * 0.015 + 0.012,
-          size: Math.random() * 2.5 + 1.2,
-          color
-        });
-      }
-    }
-
-    function megaBurst() {
-      for (let i = 0; i < 6; i++) {
-        setTimeout(() => {
-          burst(w * (0.15 + Math.random() * 0.7), h * (0.15 + Math.random() * 0.45), 60);
-        }, i * 140);
-      }
-    }
-
-    document.addEventListener('pointerdown', (e) => {
-      if (e.target.id !== 'burstBtn') burst(e.clientX, e.clientY);
-    });
-
-    document.getElementById('burstBtn').addEventListener('click', (e) => {
-      e.stopPropagation();
-      megaBurst();
-    });
-
-    setInterval(() => {
-      burst(w * (0.15 + Math.random() * 0.7), h * (0.15 + Math.random() * 0.45), 40);
-    }, 1100);
-
-    megaBurst();
-
-    function animate() {
-      ctx.fillStyle = 'rgba(5, 8, 22, 0.2)';
-      ctx.fillRect(0, 0, w, h);
-
-      for (let i = particles.length - 1; i >= 0; i--) {
-        const p = particles[i];
-        p.x += p.vx;
-        p.y += p.vy;
-        p.vy += 0.05;
-        p.vx *= 0.985;
-        p.vy *= 0.985;
-        p.alpha -= p.decay;
-
-        if (p.alpha <= 0) {
-          particles.splice(i, 1);
-          continue;
-        }
-        ctx.globalAlpha = p.alpha;
-        ctx.fillStyle = p.color;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      ctx.globalAlpha = 1;
-      requestAnimationFrame(animate);
-    }
-    animate();
-  </script>
+  <script src="audio.js"></script>
+  <script src="fireworks.js"></script>
+  <script src="share.js"></script>
+  <script src="themes.js"></script>
 </body>
 </html>
